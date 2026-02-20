@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Giải Mã Bức Tranh</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <div class="header-nav-wrapper">
+            <header>
+                <h1>🧩 Giải Mã Bức Tranh</h1>
+                <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+                    <span class="theme-icon">🌙</span>
+                </button>
+            </header>
+
+            <!-- Tab Navigation -->
+            <div class="tab-container">
+                <button class="tab-btn" data-tab="answer-mode">
+                    <span class="tab-icon">🎯</span>
+                    <span>Trả Lời</span>
+                </button>
+                <button class="tab-btn active" data-tab="edit-image">
+                    <span class="tab-icon">📸</span>
+                    <span>Chỉnh Sửa Ảnh</span>
+                </button>
+                <button class="tab-btn" data-tab="edit-questions">
+                    <span class="tab-icon">📝</span>
+                    <span>Câu Hỏi</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Edit Image Tab -->
+        <div class="tab-content active" id="edit-image">
+            <div class="card">
+                <h2>Upload Hình Ảnh</h2>
+                <div class="upload-area" id="uploadArea">
+                    <div class="upload-content">
+                        <div class="upload-icon">📤</div>
+                        <p class="upload-text">Kéo thả hình ảnh vào đây hoặc click để chọn</p>
+                        <p class="upload-hint">Hỗ trợ JPG, PNG</p>
+                        <input type="file" id="imageInput" accept="image/*" hidden>
+                    </div>
+                </div>
+                
+                <div class="puzzle-config" id="puzzleConfig" style="display: none;">
+                    <label for="pieceCount">Số lượng mảnh ghép:</label>
+                    <input type="number" id="pieceCount" min="10" max="30" value="20">
+                    <button class="btn btn-primary" id="generatePuzzle">Tạo Puzzle</button>
+                </div>
+
+                <div class="canvas-container" id="canvasContainer" style="display: none;">
+                    <canvas id="puzzleCanvas" width="800" height="450"></canvas>
+                    <div class="puzzle-actions">
+                        <button class="btn btn-secondary" id="reuploadBtn">Upload Lại</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Edit Questions Tab -->
+        <div class="tab-content" id="edit-questions">
+            <div class="questions-grid">
+                <div class="card">
+                    <!-- Timer Settings -->
+                    <div class="settings-section">
+                        <div class="settings-header" onclick="toggleSettings()">
+                            <h2>⚙️ Cài Đặt</h2>
+                            <span class="collapse-icon" id="settingsCollapseIcon">▼</span>
+                        </div>
+                        
+                        <div class="settings-content" id="settingsContent">
+                            <div class="form-group">
+                                <label>Chế độ đếm ngược:</label>
+                                <div class="timer-modes">
+                                    <label class="radio-label">
+                                        <input type="radio" name="timerMode" value="none" checked>
+                                        <span>Không đếm ngược</span>
+                                    </label>
+                                    <label class="radio-label">
+                                        <input type="radio" name="timerMode" value="total">
+                                        <span>Đếm ngược chung</span>
+                                    </label>
+                                    <label class="radio-label">
+                                        <input type="radio" name="timerMode" value="perQuestion">
+                                        <span>Đếm ngược từng câu</span>
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <div class="form-group" id="totalTimeGroup" style="display: none;">
+                                <label for="totalTime">Tổng thời gian (phút):</label>
+                                <input class="time-input" type="number" id="totalTime" min="1" max="60" value="10" placeholder="Nhập số phút">
+                            </div>
+                            
+                            <div class="form-group" id="perQuestionTimeGroup" style="display: none;">
+                                <label for="perQuestionTime">Thời gian mỗi câu (giây):</label>
+                                <input class="time-input" type="number" id="perQuestionTime" min="5" max="300" value="30" placeholder="Nhập số giây">
+                            </div>
+                        </div>
+                    </div>
+                                        
+                    <h2>Thêm Câu Hỏi</h2>
+                    <form id="questionForm">
+                        <div class="form-group">
+                            <label for="pieceNumber">Số mảnh ghép:</label>
+                            <select id="pieceNumber" required>
+                                <option value="">-- Chọn mảnh ghép --</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="questionText">Câu hỏi:</label>
+                            <textarea id="questionText" rows="3" required placeholder="Nhập câu hỏi của bạn..."></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Các lựa chọn:</label>
+                            <div class="options-container">
+                                <div class="option-item">
+                                    <input type="radio" name="correctAnswer" value="0" id="correct0" required>
+                                    <input type="text" id="option0" placeholder="Lựa chọn A" required>
+                                </div>
+                                <div class="option-item">
+                                    <input type="radio" name="correctAnswer" value="1" id="correct1" required>
+                                    <input type="text" id="option1" placeholder="Lựa chọn B" required>
+                                </div>
+                                <div class="option-item">
+                                    <input type="radio" name="correctAnswer" value="2" id="correct2" required>
+                                    <input type="text" id="option2" placeholder="Lựa chọn C" required>
+                                </div>
+                                <div class="option-item">
+                                    <input type="radio" name="correctAnswer" value="3" id="correct3" required>
+                                    <input type="text" id="option3" placeholder="Lựa chọn D" required>
+                                </div>
+                            </div>
+                        </div>
+
+
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary">Thêm Câu Hỏi</button>
+                            <button type="button" class="btn btn-secondary" id="cancelEditBtn" style="display: none;">Hủy</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <div class="card-header-with-action">
+                        <h2>Danh Sách Câu Hỏi</h2>
+                        <button class="btn btn-danger btn-small" id="resetAllQuestionsBtn" style="display: none;">
+                            🔄 Reset Tất Cả
+                        </button>
+                    </div>
+                    <div id="questionList" class="question-list">
+                        <p class="empty-state">Chưa có câu hỏi nào. Hãy thêm câu hỏi mới!</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Answer Mode Tab -->
+        <div class="tab-content" id="answer-mode">
+            <div class="progress-container">
+                <div class="progress-info">
+                    <span>Tiến độ:</span>
+                    <span id="progressText">0 / 0</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+            </div>
+            
+            <!-- Timer Display -->
+            <div class="timer-container" id="timerContainer" style="display: none;">
+                <div class="timer-display">
+                    <span class="timer-icon">⏱️</span>
+                    <span class="timer-text" id="timerText">00:00</span>
+                </div>
+            </div>
+
+            <div class="game-container">
+                <div class="puzzle-display">
+                    <canvas id="gameCanvas" width="800" height="450"></canvas>
+                </div>
+
+                <div class="quiz-panel">
+                    <div id="quizContent">
+                        <div class="welcome-message">
+                            <h2>🎮 Sẵn sàng chưa?</h2>
+                            <p>Trả lời đúng câu hỏi để mở từng mảnh ghép!</p>
+                            <button class="btn btn-primary btn-large" id="startQuiz">Bắt Đầu</button>
+                        </div>
+                    </div>
+
+                    <div id="questionContent" style="display: none;">
+                        <div class="question-header">
+                            <span class="piece-badge">Mảnh #<span id="currentPieceNum"></span></span>
+                        </div>
+                        <h3 id="questionDisplay"></h3>
+                        <div class="answer-options" id="answerOptions">
+                            <!-- Options will be inserted here -->
+                        </div>
+                        <div id="feedbackMessage" class="feedback-message"></div>
+                    </div>
+
+                    <div id="completionMessage" style="display: none;">
+                        <div class="completion-content">
+                            <h2>🎉 Chúc mừng!</h2>
+                            <p>Bạn đã hoàn thành tất cả các câu hỏi!</p>
+                            <button class="btn btn-primary btn-large" id="resetGame">Chơi Lại</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Question Editor Modal -->
+        <div class="modal" id="questionModal">
+            <div class="modal-overlay"></div>
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>Câu Hỏi cho Mảnh #<span id="modalPieceNumber"></span></h2>
+                    <button class="modal-close" id="closeModal">&times;</button>
+                </div>
+                <form id="modalQuestionForm">
+                    <div class="form-group">
+                        <label for="modalQuestionText">Câu hỏi:</label>
+                        <textarea id="modalQuestionText" rows="3" required placeholder="Nhập câu hỏi của bạn..."></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Các lựa chọn:</label>
+                        <div class="options-container">
+                            <div class="option-item">
+                                <input type="radio" name="modalCorrectAnswer" value="0" id="modalCorrect0" required>
+                                <input type="text" id="modalOption0" placeholder="Lựa chọn A" required>
+                            </div>
+                            <div class="option-item">
+                                <input type="radio" name="modalCorrectAnswer" value="1" id="modalCorrect1" required>
+                                <input type="text" id="modalOption1" placeholder="Lựa chọn B" required>
+                            </div>
+                            <div class="option-item">
+                                <input type="radio" name="modalCorrectAnswer" value="2" id="modalCorrect2" required>
+                                <input type="text" id="modalOption2" placeholder="Lựa chọn C" required>
+                            </div>
+                            <div class="option-item">
+                                <input type="radio" name="modalCorrectAnswer" value="3" id="modalCorrect3" required>
+                                <input type="text" id="modalOption3" placeholder="Lựa chọn D" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">Lưu Câu Hỏi</button>
+                        <button type="button" class="btn btn-secondary" id="modalCancelBtn">Hủy</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
